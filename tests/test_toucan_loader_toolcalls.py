@@ -116,10 +116,12 @@ def test_history_tool_calls_use_tool_calls_key():
     assert result["turn_id"] == ["0", "1"]
 
     # turn 0: history has no prior tool calls
-    assert result["messages"][0] == [{"role": "user", "content": "What's the weather?"}]
+    assert json.loads(result["messages"][0]) == [
+        {"role": "user", "content": "What's the weather?"}
+    ]
 
     # turn 1: history includes turn 0's tool call in proper format
-    history = result["messages"][1]
+    history = json.loads(result["messages"][1])
     assert history[0] == {"role": "user", "content": "What's the weather?"}
     assert history[1]["role"] == "assistant"
     assert history[1]["content"] == ""
@@ -138,4 +140,6 @@ def test_single_turn_no_prior_tool_call_in_messages():
         _msg("function", '{"temp": 21.6}'),
     ]
     result = _toucan_to_canonical_batch(_batch(raw), toolcall_mode="single")
-    assert result["messages"][0] == [{"role": "user", "content": "What's the weather?"}]
+    assert json.loads(result["messages"][0]) == [
+        {"role": "user", "content": "What's the weather?"}
+    ]

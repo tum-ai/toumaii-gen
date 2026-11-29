@@ -66,9 +66,9 @@ def _dpo_to_canonical(ds) -> object:
             "conv_tracking_id": row.get("conv_tracking_id", row.get("conv_id", "")),
             "custom_system_prompt": None,
             "is_custom_system_prompt_used": False,
-            "messages": row.get("prompt", [])
-            if isinstance(row.get("prompt"), list)
-            else [],
+            "messages": json.dumps(
+                row.get("prompt") if isinstance(row.get("prompt"), list) else []
+            ),
             "tool_catalog": json.dumps(tools) if isinstance(tools, list) else tools,
             "chosen_response": chosen,
             "rejected_response": rejected,

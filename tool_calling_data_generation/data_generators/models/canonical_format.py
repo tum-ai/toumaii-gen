@@ -385,7 +385,7 @@ class CanonicalDataset:
 
         sft_ds = dataset.to_sft_dataset()    # Arrow-backed map
         dpo_ds = dataset.to_dpo_dataset()    # Arrow-backed map
-        smaller = dataset.filter(lambda r: len(r["messages"]) > 0)
+        smaller = dataset.filter(lambda r: r["turn_id"] == "0")
         updated  = dataset.map(my_transform, batched=True, num_proc=8)
 
     Per-sample usage (convenience — triggers lazy deserialisation)
@@ -667,7 +667,7 @@ class CanonicalDataset:
             for i in range(n):
                 prompts.append(
                     _build_prompt_list(
-                        batch["messages"][i] or [],
+                        _parse_json_column(batch["messages"][i], default=[]),
                         batch.get("custom_system_prompt", [None] * n)[i],
                         batch.get("is_custom_system_prompt_used", [False] * n)[i],
                     )
@@ -736,7 +736,7 @@ class CanonicalDataset:
             for i in range(n):
                 prompts.append(
                     _build_prompt_list(
-                        batch["messages"][i] or [],
+                        _parse_json_column(batch["messages"][i], default=[]),
                         batch.get("custom_system_prompt", [None] * n)[i],
                         batch.get("is_custom_system_prompt_used", [False] * n)[i],
                     )

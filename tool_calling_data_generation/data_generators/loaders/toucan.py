@@ -180,7 +180,8 @@ def _parse_json_field(value):
 # ujson (used by HF's ``Json`` feature) raises "Value is too big!" for
 # integers >= 10**20.  Python's ``json`` handles arbitrary precision, so we
 # stringify such values when building tool-call arguments — otherwise the
-# ``messages`` column cannot round-trip through ``Json``-feature decode.
+# history cannot round-trip through the ``Json`` columns of the SFT/DPO
+# exports (``CanonicalDataset.to_sft_dataset`` / ``to_dpo_dataset``).
 _JSON_INT_SAFE_LIMIT = 10**19
 
 
@@ -189,7 +190,7 @@ def _json_safe_int(obj):
 
     ``ujson`` fails on integers >= 10**20 (e.g. tool results like ``100!``,
     which is a 158-digit number).  We convert those to strings so the
-    ``messages`` column survives HF's ``Json(decode=True)`` round-trip.
+    history survives HF's ``Json`` round-trip in the SFT/DPO exports.
     """
     if isinstance(obj, bool):
         return obj
@@ -263,7 +264,7 @@ def _emit_turn(
     result["conv_tracking_id"].append(f"{conv_id}_{turn_idx}")
     result["custom_system_prompt"].append(None)
     result["is_custom_system_prompt_used"].append(False)
-    result["messages"].append(list(history))
+    result["messages"].append(json.dumps(list(history)))
     result["tool_catalog"].append(json.dumps(tool_catalog_list))
     result["chosen_response"].append(json.dumps([chosen]))
     result["rejected_response"].append("[]")
@@ -574,12 +575,13 @@ class ToucanLoader(BaseDataLoader):
         #    multiprocessing — same performance as the old
         #    preprocess_toolcall_prompts path)
         #
-        # ``messages`` now contains OpenAI-style ``tool_calls`` with
+        # ``messages`` contains OpenAI-style ``tool_calls`` with
         # heterogeneous nested ``arguments`` dicts, which Arrow's struct
-        # inference cannot represent.  Declare the column as ``Json``
-        # up-front so the schema is stable; it round-trips back to a
-        # list of dicts on read.
-        from datasets import Features, Json, Value
+        # inference cannot represent.  Like every other JSON column it is
+        # stored as a ``json.dumps`` string.  (HF's ``Json`` feature would
+        # round floats to 10 decimals via pandas' ujson, so the history
+        # would no longer match ``chosen_response``.)
+        from datasets import Features, Value
 
         _features = Features(
             {
@@ -588,7 +590,7 @@ class ToucanLoader(BaseDataLoader):
                 "conv_tracking_id": Value("string"),
                 "custom_system_prompt": Value("string"),
                 "is_custom_system_prompt_used": Value("bool"),
-                "messages": Json(),
+                "messages": Value("string"),
                 "tool_catalog": Value("string"),
                 "chosen_response": Value("string"),
                 "rejected_response": Value("string"),

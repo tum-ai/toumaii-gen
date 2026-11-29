@@ -3,7 +3,7 @@
 import json
 from typing import Any, Optional
 
-from datasets import Dataset, Features, Json, Value
+from datasets import Dataset, Features, Value
 
 from tool_calling_data_generation.data_generators.loaders.base import BaseDataLoader
 from tool_calling_data_generation.data_generators.models.canonical_format import (
@@ -125,7 +125,7 @@ def _canonical_features() -> Features:
             "conv_tracking_id": Value("string"),
             "custom_system_prompt": Value("string"),
             "is_custom_system_prompt_used": Value("bool"),
-            "messages": Json(),
+            "messages": Value("string"),
             "tool_catalog": Value("string"),
             "chosen_response": Value("string"),
             "rejected_response": Value("string"),
@@ -169,7 +169,7 @@ def _emit_turn(
     result["conv_tracking_id"].append(f"{conv_id}_{canonical_turn_id}")
     result["custom_system_prompt"].append(None)
     result["is_custom_system_prompt_used"].append(False)
-    result["messages"].append(list(history))
+    result["messages"].append(json.dumps(list(history), ensure_ascii=False))
     result["tool_catalog"].append(json.dumps(tool_catalog, ensure_ascii=False))
     result["chosen_response"].append(json.dumps([chosen], ensure_ascii=False))
     result["rejected_response"].append("[]")
