@@ -10,10 +10,13 @@ t's chosen answer no longer matched the same call in turn t+1's history.
 
 import json
 
-from datasets import Dataset
+from datasets import Dataset, Features, Json, Value, concatenate_datasets
 
 from tool_calling_data_generation.data_generators.helpers import (
     prepare_canonical_for_generation,
+)
+from tool_calling_data_generation.data_generators.loaders.existing_dpo import (
+    _messages_as_json_string,
 )
 from tool_calling_data_generation.data_generators.loaders.toolace import (
     _canonical_features,
@@ -122,3 +125,18 @@ def test_generation_prompts_render_history_from_string_column(tmp_path):
 
     assert "user: Sum these, then add tax." in rendered[1]["prompt"]
     assert "tool: 134.4" in rendered[1]["prompt"]
+
+
+def test_old_and_new_canonical_datasets_can_be_concatenated():
+    """Datasets built before the string column (``Json()`` or list-of-struct)
+    must still mix with new ones, e.g. in ``batch_annotator``."""
+    hist = [{"role": "user", "content": "hi"}]
+    old = Dataset.from_dict({"messages": [hist]}, features=Features({"messages": Json()}))
+    structs = Dataset.from_list([{"messages": hist}])
+    new = Dataset.from_dict({"messages": [json.dumps(hist)]})
+
+    merged = concatenate_datasets(
+        [_messages_as_json_string(d) for d in (old, structs, new)]
+    )
+    assert merged.features["messages"] == Value("string")
+    assert [json.loads(m) for m in merged["messages"]] == [hist] * 3
