@@ -1,4 +1,10 @@
-# Example config: Adjust source, generation and destination as pleased.
+# Copyright (C) 2026 Moritz Pötzsch, Andrea Gentilini, Lisa Rossgoderer, Tom Osterfeld,
+# Kesava Prasad Sanjivi Arul, and Swanand Ravindra Kadhe
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# See [CONFIG.md](CONFIG.md) for all options, defaults, source types, backend
+# settings, and upload requirements.
 
 source:
   type: toucan

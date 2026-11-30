@@ -53,8 +53,9 @@ ace = load_dataset("tum-ai/toumaii-toolace", "default", split="train", streaming
 
 ## Repository layout
 
-- [`config.yaml`](config.yaml) defines the source, generation backend, and outputs.
-- [`config.toolace.yaml`](config.toolace.yaml) runs the same pipeline on ToolACE instead of Toucan.
+- [`config.yaml`](config.yaml) is the default Toucan example.
+- [`CONFIG.md`](CONFIG.md) documents all configuration options and how to select ToolACE or an existing dataset.
+- [`ENV.md`](ENV.md) documents supported environment variables and ROCm setup.
 - [`tool_calling_data_generation/`](tool_calling_data_generation/) contains source adapters,
   Transformers and vLLM generation backends, scoring, and export.
 - [`tests/`](tests/) covers the generator and its integrations.
