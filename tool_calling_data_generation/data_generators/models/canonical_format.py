@@ -631,16 +631,15 @@ class CanonicalDataset:
         json_cols = {"tool_catalog", "chosen_response", "rejected_response", "metadata"}
         if decode_messages:
             json_cols.add("messages")
-        rows = []
-        for row in self._dataset:
-            parsed = {}
-            for col in self._dataset.column_names:
-                val = row[col]
-                if col in json_cols:
-                    val = _parse_json_column(val, default=val)
-                parsed[col] = val
-            rows.append(parsed)
-        return pd.DataFrame(rows)
+        if len(self._dataset) == 0:
+            return pd.DataFrame()
+        # Column-wise: one Arrow conversion per column instead of a Python dict
+        # per row. ``to_dict`` decodes features like row access does (Json and
+        # list-of-struct columns become Python lists, not numpy arrays).
+        data = self._dataset.to_dict()
+        for col in json_cols & data.keys():
+            data[col] = [_parse_json_column(val, default=val) for val in data[col]]
+        return pd.DataFrame(data)
 
     def to_sft_dataset(self) -> Dataset:
         """Convert to a HF Dataset in prompt-completion format (SFT).
