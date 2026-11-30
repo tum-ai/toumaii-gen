@@ -91,6 +91,29 @@ Notes:
   `https://wheels.vllm.ai/rocm/<vllm-version>/<rocm-build>/` index and update the
   matching pins in the `vllm-rocm` extra.
 
+### AMD ROCm
+
+The `vllm-rocm` extra installs a self-contained vLLM 0.34.0 / ROCm 10.0 wheel
+stack, including its own ROCm runtime. If the machine also exposes a system
+ROCm on `LD_LIBRARY_PATH`, source `scripts/rocm-env.sh` first so the venv's
+bundled libraries take precedence:
+
+```bash
+uv sync --extra vllm-rocm
+source scripts/rocm-env.sh
+uv run --extra vllm-rocm tool-data-gen generate --config config.yaml
+```
+
+Or use the wrapper, which performs the sync and environment setup:
+
+```bash
+scripts/uv-run-amd.sh tool-data-gen generate --config config.yaml
+```
+
+The script defaults `PYTORCH_ROCM_ARCH=gfx942;gfx950`; set it to the target
+architecture for other GPUs. Scheduler and module setup is left to the
+deployment.
+
 ## Generate locally
 
 Review `config.yaml`, especially the model, output path, and Toucan sample

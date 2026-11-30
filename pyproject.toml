@@ -39,8 +39,11 @@ vllm = [
   "transformers==5.10.2",
   "vllm==0.22.1; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
-# AMD ROCm 10.0: the rocm100 build of vLLM 0.34.0 plus the AMD-patched wheels it
-# pins. `triton-kernels` is gone; vLLM 0.34.0 depends on `conch-triton-kernels` (PyPI).
+# AMD ROCm 10.0: the official, self-contained rocm100 build of vLLM 0.34.0.
+# `rocm`/`rocm-sdk-*` bundle a ROCm runtime; `scripts/rocm-env.sh` points the
+# loader at those bundled libraries so a host ROCm module (used only for the
+# compiler) does not get loaded a second time. `triton-kernels` is gone; vLLM
+# 0.34.0 depends on `conch-triton-kernels` (PyPI).
 vllm-rocm = [
   "amd-aiter==0.1.28.post1; sys_platform == 'linux' and platform_machine == 'x86_64'",
   "amdsmi==27.0.0; sys_platform == 'linux' and platform_machine == 'x86_64'",
