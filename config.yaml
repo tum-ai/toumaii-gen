@@ -1,4 +1,10 @@
-# Example config: Adjust source, generation and destination as pleased.
+# Copyright (C) 2026 Moritz Pötzsch, Andrea Gentilini, Lisa Rossgoderer, Tom Osterfeld,
+# Kesava Prasad Sanjivi Arul, and Swanand Ravindra Kadhe
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# See [CONFIG.md](CONFIG.md) for all options, defaults, source types, backend
+# settings, and upload requirements.
 
 source:
   type: toucan
@@ -6,7 +12,7 @@ source:
     dataset_id: Agent-Ark/Toucan-1.5M
     dataset_revision: null
     dataset_name: Qwen3
-    size: 1000
+    size: 100
     access_mode: full
     subset_name: multi-turn
     toolcall_mode: multi
@@ -33,7 +39,7 @@ output:
   write_csv_preview: true
 
 hub:
-  repo_id: YOUR_ORG/toucan-dpo
+  repo_id: kesava89/toucan-dpo-discard
   private: true
   split: train
   canonical_config: canonical

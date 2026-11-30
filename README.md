@@ -53,19 +53,67 @@ ace = load_dataset("tum-ai/toumaii-toolace", "default", split="train", streaming
 
 ## Repository layout
 
-- [`config.yaml`](config.yaml) defines the source, generation backend, and outputs.
+- [`config.yaml`](config.yaml) is the default Toucan example.
+- [`CONFIG.md`](CONFIG.md) documents all configuration options and how to select ToolACE or an existing dataset.
+- [`ENV.md`](ENV.md) documents supported environment variables and ROCm setup.
 - [`tool_calling_data_generation/`](tool_calling_data_generation/) contains source adapters,
   Transformers and vLLM generation backends, scoring, and export.
 - [`tests/`](tests/) covers the generator and its integrations.
 
 ## Install
 
-From this directory, install the project with
-[`uv`](https://docs.astral.sh/uv/):
+The ML stack depends on your accelerator. Each is a separate extra in
+`pyproject.toml`, and `[tool.uv] conflicts` keeps uv from unifying them.
+
+| Environment | Install | Stack |
+| --- | --- | --- |
+| CPU (any platform) | `uv sync --extra trl` | Transformers 5.10.2 + CPU Torch 2.11.0, no vLLM |
+| NVIDIA CUDA (Linux) | `uv sync --extra vllm` | vLLM 0.22.1 + Torch 2.11.0 from PyPI |
+| AMD ROCm 10.0 (Linux x86_64) | `uv sync --extra vllm-rocm` | vLLM 0.34.0 (rocm100) + AMD Torch 2.13.0/triton wheels |
+| Apple Silicon (macOS 15+) | `uv sync --extra vllm-metal` | vLLM 0.33.0 + vllm-metal 0.33.0 (MLX) |
+
+Run these from this directory with [`uv`](https://docs.astral.sh/uv/), and add
+`--extra dev` for `pytest` and `ruff`. `uv run` resynchronizes the environment,
+so repeat the same extra on every command (`uv run --extra trl tool-data-gen …`)
+or activate the environment once with `source .venv/bin/activate`.
+
+Notes:
+
+- The `trl` extra is the plain Transformers backend used when vLLM is absent; it
+  needs no CUDA/ROCm runtime and runs on CPU.
+- The `vllm` and `vllm-rocm` extras only install their stack on Linux; use
+  `vllm-metal` on Apple Silicon.
+- `vllm-metal` pins Torch 2.14.0, the version vLLM 0.33.0 itself requires.
+  Upstream's installer additionally moves Torch to a nightly build for its
+  experimental PyTorch path (`VLLM_METAL_BACKEND=mps`); the default MLX backend
+  used here does not need it.
+- The ROCm index points at the vLLM 0.34.0 / ROCm 10.0 wheel tree. For another
+  driver, change `vllm-rocm100` in `[[tool.uv.index]]` to the matching
+  `https://wheels.vllm.ai/rocm/<vllm-version>/<rocm-build>/` index and update the
+  matching pins in the `vllm-rocm` extra.
+
+### AMD ROCm
+
+The `vllm-rocm` extra installs a self-contained vLLM 0.34.0 / ROCm 10.0 wheel
+stack, including its own ROCm runtime. If the machine also exposes a system
+ROCm on `LD_LIBRARY_PATH`, source `scripts/rocm-env.sh` first so the venv's
+bundled libraries take precedence:
 
 ```bash
-uv sync
+uv sync --extra vllm-rocm
+source scripts/rocm-env.sh
+uv run --extra vllm-rocm tool-data-gen generate --config config.yaml
 ```
+
+Or use the wrapper, which performs the sync and environment setup:
+
+```bash
+scripts/uv-run-amd.sh tool-data-gen generate --config config.yaml
+```
+
+The script defaults `PYTORCH_ROCM_ARCH=gfx942;gfx950`; set it to the target
+architecture for other GPUs. Scheduler and module setup is left to the
+deployment.
 
 ## Generate locally
 
@@ -74,13 +122,13 @@ count. For a quick local check, temporarily set `source.toucan.size` to a small
 number such as `2`.
 
 ```bash
-uv run tool-data-gen validate --config config.yaml
-uv run tool-data-gen generate --config config.yaml
+uv run --extra trl tool-data-gen validate --config config.yaml
+uv run --extra trl tool-data-gen generate --config config.yaml
 ```
 
-Each run creates a timestamped directory under the configured output root with
-`canonical`, `dpo`, and `sft` Parquet files, optional JSONL/CSV previews,
-and `manifest.json`.
+Swap `trl` for the extra you installed. Each run creates a timestamped directory
+under the configured output root with `canonical`, `dpo`, and `sft` Parquet
+files, optional JSONL/CSV previews, and `manifest.json`.
 
 ## Upload to a private Hugging Face organization
 
@@ -156,3 +204,17 @@ If you use TOUMAII or TOUMAII-Gen, please cite the paper.
   note          = {Accepted to the 2nd Workshop on Agentic AI Benchmarks and Applications for Enterprise Tasks (AABA4ET) at NeurIPS 2026}
 }
 ```
+
+## License
+
+Copyright (C) 2026 Moritz Pötzsch, Andrea Gentilini, Lisa Rossgoderer, Tom Osterfeld,
+Kesava Prasad Sanjivi Arul, and Swanand Ravindra Kadhe.
+
+- **Code, tests, and configuration:** [GPL-3.0-or-later](LICENSE).
+- **Documentation and figures:** [CC BY-SA 4.0](LICENSE-DOCS). The [pipeline figure](docs/assets/pipeline.png)
+  is Figure 1 from the [paper](https://arxiv.org/abs/2611.26722), credited to its authors.
+- **[Datasets](https://huggingface.co/collections/tum-ai/toumaii-generated-datasets):**
+  TOUMAII contributions are [CC BY-SA 4.0](LICENSE-DATA). Upstream material from
+  Toucan-1.5M and ToolACE remains available under [Apache-2.0](LICENSE-APACHE).
+
+See [NOTICE](NOTICE) for upstream attribution, changes, and the model-training permission.
