@@ -64,6 +64,6 @@ original licenses; the TOUMAII contributions are licensed as described in the
   As licensor of the TOUMAII dataset contributions, we additionally permit the
   use of those contributions to train, fine-tune, or evaluate machine-learning
   models without the ShareAlike obligation of CC BY-SA 4.0 extending to the
-  resulting model weights or model outputs. ShareAlike continues to apply to
-  redistribution of the dataset itself and to Adapted Material derived from it,
-  such as filtered, relabeled, augmented, or re-curated versions of the dataset.
+  resulting model weights or model outputs. This permission does not change the
+  CC BY-SA 4.0 terms for sharing the licensed material or the ShareAlike
+  conditions for sharing Adapted Material as defined in that license.

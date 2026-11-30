@@ -10,4 +10,5 @@ build/
 *.egg-info/
 outputs/
 .cache/
+/dataset-card-license.local.md
 
