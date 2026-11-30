@@ -83,6 +83,17 @@ def test_history_matches_previous_chosen_response_exactly(tmp_path):
     assert args["values"] == FLOATS
 
 
+def test_dataframe_decodes_history_by_default(tmp_path):
+    ds = _canonical_dataset(tmp_path)
+    cd = CanonicalDataset.from_hf_dataset(ds)
+    stored_history = ds[1]["messages"]
+
+    assert cd.to_df().iloc[1]["messages"] == json.loads(stored_history)
+    storage_df = cd.to_df(decode_messages=False)
+    assert storage_df.iloc[1]["messages"] == stored_history
+    assert storage_df.iloc[1]["chosen_response"] == json.loads(ds[1]["chosen_response"])
+
+
 def _shape(messages):
     return [
         (m["role"], m.get("content"), [c["function"]["name"] for c in m.get("tool_calls") or []])

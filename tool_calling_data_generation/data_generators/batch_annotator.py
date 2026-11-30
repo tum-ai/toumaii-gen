@@ -84,7 +84,7 @@ class BatchAnnotator:
         else:
             merged = self._concat(cds)
 
-        df = merged.to_df()
+        df = merged.to_df(decode_messages=False)
 
         # 3. Annotate with all registered rewards
         logger.info("Annotating %d rows with all registered rewards ...", len(df))
@@ -143,7 +143,7 @@ class BatchAnnotator:
         logger.info("Performing cross-model selection (primary_reward=%s) ...",
                      self.config.primary_reward)
 
-        dfs = [cd.to_df() for cd in cds_list]
+        dfs = [cd.to_df(decode_messages=False) for cd in cds_list]
         merged_df = pd.concat(dfs, ignore_index=True)
 
         if "conv_id" not in merged_df.columns:

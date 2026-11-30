@@ -616,9 +616,12 @@ class CanonicalDataset:
     # DataFrame export (inspection & debugging)
     # ==================================================================
 
-    def to_df(self) -> "pd.DataFrame":
+    def to_df(self, *, decode_messages: bool = True) -> "pd.DataFrame":
         """Export to a ``pandas.DataFrame`` with all JSON-string columns
-        parsed to native Python objects.
+        parsed to native Python objects by default.
+
+        Set ``decode_messages=False`` to keep the stored ``messages`` values
+        when converting the DataFrame back to an Arrow dataset.
 
         Useful for inspection, filtering, and analysis.  For training
         export use ``to_sft_dataset()`` or ``to_dpo_dataset()`` instead.
@@ -626,6 +629,8 @@ class CanonicalDataset:
         import pandas as pd
 
         json_cols = {"tool_catalog", "chosen_response", "rejected_response", "metadata"}
+        if decode_messages:
+            json_cols.add("messages")
         rows = []
         for row in self._dataset:
             parsed = {}
