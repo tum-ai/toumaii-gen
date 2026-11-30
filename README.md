@@ -203,3 +203,17 @@ If you use TOUMAII or TOUMAII-Gen, please cite the paper.
   note          = {Accepted to the 2nd Workshop on Agentic AI Benchmarks and Applications for Enterprise Tasks (AABA4ET) at NeurIPS 2026}
 }
 ```
+
+## License
+
+Copyright (C) 2026 Moritz Pötzsch, Andrea Gentilini, Lisa Rossgoderer, Tom Osterfeld,
+Kesava Prasad Sanjivi Arul, and Swanand Ravindra Kadhe.
+
+- **Code, tests, and configuration:** [GPL-3.0-or-later](LICENSE).
+- **Documentation and figures:** [CC BY-SA 4.0](LICENSE-DOCS). The [pipeline figure](docs/assets/pipeline.png)
+  is Figure 1 from the [paper](https://arxiv.org/abs/2611.26722), credited to its authors.
+- **[Datasets](https://huggingface.co/collections/tum-ai/toumaii-generated-datasets):**
+  TOUMAII contributions are [CC BY-SA 4.0](LICENSE-DATA). Upstream material from
+  Toucan-1.5M and ToolACE remains available under [Apache-2.0](LICENSE-APACHE).
+
+See [NOTICE](NOTICE) for upstream attribution, changes, and the model-training permission.
