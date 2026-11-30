@@ -13,7 +13,7 @@ SFT and DPO training datasets.
 import json
 from typing import Optional
 
-from datasets import load_dataset, load_from_disk
+from datasets import Value, load_dataset, load_from_disk
 
 from tool_calling_data_generation.data_generators.loaders.base import BaseDataLoader
 from tool_calling_data_generation.data_generators.models.canonical_format import CanonicalDataset
@@ -66,9 +66,9 @@ def _dpo_to_canonical(ds) -> object:
             "conv_tracking_id": row.get("conv_tracking_id", row.get("conv_id", "")),
             "custom_system_prompt": None,
             "is_custom_system_prompt_used": False,
-            "messages": row.get("prompt", [])
-            if isinstance(row.get("prompt"), list)
-            else [],
+            "messages": json.dumps(
+                row.get("prompt") if isinstance(row.get("prompt"), list) else []
+            ),
             "tool_catalog": json.dumps(tools) if isinstance(tools, list) else tools,
             "chosen_response": chosen,
             "rejected_response": rejected,
@@ -76,6 +76,33 @@ def _dpo_to_canonical(ds) -> object:
         }
 
     return ds.map(_map_row, remove_columns=ds.column_names)
+
+
+def _messages_as_json_string(ds):
+    """Normalise ``messages`` to a ``json.dumps`` string column.
+
+    Older canonical datasets store ``messages`` as a ``Json()`` (or inferred
+    list-of-struct) column, newer ones as a string.  ``concatenate_datasets``
+    refuses to mix them, so every canonical dataset entering the pipeline is
+    brought to the string schema.
+    """
+    if "messages" not in ds.column_names or ds.features["messages"] == Value("string"):
+        return ds
+    try:
+        # Json() is string-backed: the stored text is kept verbatim.
+        return ds.cast_column("messages", Value("string"))
+    except (TypeError, ValueError):
+        features = ds.features.copy()
+        features["messages"] = Value("string")
+        return ds.map(
+            lambda b: {
+                "messages": [
+                    m if isinstance(m, str) else json.dumps(m) for m in b["messages"]
+                ]
+            },
+            batched=True,
+            features=features,
+        )
 
 
 def _to_json(val, default="[]"):
@@ -147,8 +174,8 @@ class ExistingDPOLoader(BaseDataLoader):
         cols = set(ds.column_names)
 
         if _is_canonical(cols):
-            # Already in canonical format — zero-copy wrap.
-            return CanonicalDataset.from_hf_dataset(ds)
+            # Already in canonical format; only the messages schema is normalised.
+            return CanonicalDataset.from_hf_dataset(_messages_as_json_string(ds))
 
         if _is_dpo(cols):
             # Convert from DPO export format to canonical.
