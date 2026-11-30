@@ -8,7 +8,10 @@ from typing import Any, Dict, List, Optional
 
 from datasets import Dataset
 
-from tool_calling_data_generation.data_generators.models.canonical_format import CanonicalDataset
+from tool_calling_data_generation.data_generators.models.canonical_format import (
+    CanonicalDataset,
+    _parse_json_column,
+)
 
 
 @contextmanager
@@ -472,7 +475,7 @@ def prepare_canonical_for_generation(
         n = len(batch["conv_id"])
         prompts = []
         for i in range(n):
-            msgs = batch["messages"][i] or []
+            msgs = _parse_json_column(batch["messages"][i], default=[])
             tools_raw = batch["tool_catalog"][i]
             if isinstance(tools_raw, str):
                 import json as _json

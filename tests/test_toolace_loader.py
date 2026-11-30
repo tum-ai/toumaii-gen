@@ -75,7 +75,7 @@ def test_toolace_emits_sequential_and_parallel_views_with_history():
 
     assert result["conv_id"] == ["toolace_7"] * 4
     assert result["turn_id"] == ["single_0", "single_1", "single_2", "multi_0"]
-    assert result["messages"][0] == [
+    assert json.loads(result["messages"][0]) == [
         {"role": "user", "content": "Weather in Berlin and Paris?"}
     ]
 
@@ -85,12 +85,12 @@ def test_toolace_emits_sequential_and_parallel_views_with_history():
         "city": "Berlin"
     }
 
-    second_history = result["messages"][1]
+    second_history = json.loads(result["messages"][1])
     assert second_history[1]["tool_calls"] == first_sequential["tool_calls"]
     first_result = json.loads(second_history[2]["content"])[0]
     assert first_result["results"]["city"] == "Berlin"
 
-    later_history = result["messages"][2]
+    later_history = json.loads(result["messages"][2])
     assert later_history[-2] == {
         "role": "assistant",
         "content": "Both cities are mild.",
@@ -200,7 +200,7 @@ def test_sequential_source_chain_is_also_emitted_as_parallel_target():
     )
 
     assert result["turn_id"] == ["single_0", "single_1", "multi_0"]
-    second_prompt = result["messages"][1]
+    second_prompt = json.loads(result["messages"][1])
     assert second_prompt[-1] == {"role": "tool", "content": "Berlin: 18 C"}
     parallel = json.loads(result["chosen_response"][2])[0]
     assert [
