@@ -6,6 +6,7 @@
 <meta name="description" content="TOUMAII: 4.5 million tool-calling preference pairs and TOUMAII-Gen, an open, source-agnostic preference data generator.">
 <meta name="theme-color" content="#ffffff"><meta property="og:title" content="TOUMAII: Tool-Calling Preference Data"><meta property="og:description" content="4.5M tool-calling preference pairs. One open, source-agnostic generator.">
 <link rel="icon" href="assets/toumai-logo.png" type="image/png"><link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+<script type="module" src="toumai-viewer.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -15,7 +16,18 @@
 </header>
 <main id="main">
 <section class="hero wrap">
-<div class="hero-identity"><img class="project-logo" src="assets/toumai-logo.png" width="84" height="84" alt="Sahelanthropus reconstruction, the Toumaï project emblem"><span>TOUMAII</span></div>
+<div class="hero-identity">
+  <div class="toumai-stage">
+    <img class="project-logo" src="assets/toumai-logo.png" width="84" height="84" alt="Sahelanthropus reconstruction, the Toumaï project emblem">
+    <model-viewer id="toumai-model" alt="Rotating cutout of the Toumaï project emblem"
+      camera-controls disable-zoom disable-pan touch-action="pan-y" interaction-prompt="none"
+      camera-orbit="0deg 87deg 108%" field-of-view="34deg"
+      auto-rotate-delay="500" rotation-per-second="34deg"
+      shadow-intensity="0.45" shadow-softness="1" exposure="1.05"></model-viewer>
+    <button class="rotation-control" type="button" aria-controls="toumai-model" hidden></button>
+  </div>
+  <span>TOUMAII</span>
+</div>
 <h1>A 4.5M-Pair Tool-Calling Preference Dataset<br class="desktop-break"> and Its Source-Agnostic Generator</h1>
 <div class="author-list"><span>Moritz Pötzsch<sup>1,2,†</sup></span><span>Andrea Gentilini<sup>1,2,3,†</sup></span><span>Lisa Rossgoderer<sup>1,†</sup></span><span>Tom Osterfeld<sup>1,2,†</sup></span><span>Kesava Prasad Sanjivi Arul<sup>1,2,†</sup></span><span>Swanand Ravindra Kadhe<sup>4</sup></span></div>
 <p class="affiliation-list"><span><sup>1</sup>TUM.ai</span><span><sup>2</sup>Technical University of Munich</span><span><sup>3</sup>Zuse School ELIZA</span><span><sup>4</sup>IBM Research</span></p><p class="contribution-note">† Equal contribution</p>
@@ -80,5 +92,5 @@ Paper
   url = {https://arxiv.org/abs/2611.26722}
 }</code></pre></div></section>
 <section class="references-section wrap"><h2>Selected references</h2><p>Background and source datasets cited in the manuscript.</p><ol><li>Xu et al. <a href="https://arxiv.org/abs/2510.01179" target="_blank" rel="noopener">TOUCAN: Synthesizing 1.5M Tool-Agentic Data from Real-World MCP Environments.</a> 2025.</li><li>Liu et al. <a href="https://arxiv.org/abs/2409.00920" target="_blank" rel="noopener">ToolACE: Winning the Points of LLM Function Calling.</a> 2025.</li><li>Qian et al. <a href="https://arxiv.org/abs/2504.13958" target="_blank" rel="noopener">ToolRL: Reward is All Tool Learning Needs.</a> 2025.</li><li>Agarwal et al. <a href="https://arxiv.org/abs/2509.11963" target="_blank" rel="noopener">ToolRM: Outcome Reward Models for Tool-Calling Large Language Models.</a> 2025.</li><li>Rafailov et al. <a href="https://arxiv.org/abs/2305.18290" target="_blank" rel="noopener">Direct Preference Optimization: Your Language Model is Secretly a Reward Model.</a></li></ol></section>
-</main><footer class="wrap"><p><strong>Acknowledgements.</strong> Computing resources were provided through the AMD University Program AI & HPC Cluster.</p><p class="image-credit">Toumaï emblem: <a href="https://commons.wikimedia.org/wiki/File:SahelanthropusCL.png" target="_blank" rel="noopener">SahelanthropusCL</a> by Sisyphos23, based on work by Mateus Zica, via Wikimedia Commons. <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. Original illustration, displayed at reduced size; no endorsement implied.</p><div><span>TOUMAII · TUM.ai & IBM Research</span><a href="#main">Back to top ↑</a></div></footer><div id="announcement" class="sr-only" aria-live="polite"></div>
+</main><footer class="wrap"><p><strong>Acknowledgements.</strong> Computing resources were provided through the AMD University Program AI & HPC Cluster.</p><p class="image-credit">Toumaï emblem: <a href="https://commons.wikimedia.org/wiki/File:SahelanthropusCL.png" target="_blank" rel="noopener">SahelanthropusCL</a> by Sisyphos23, based on work by Mateus Zica, via Wikimedia Commons. <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. The rotating cutout uses the original illustration on both sides.</p><div><span>TOUMAII · TUM.ai & IBM Research</span><a href="#main">Back to top ↑</a></div></footer><div id="announcement" class="sr-only" aria-live="polite"></div>
 </body></html>

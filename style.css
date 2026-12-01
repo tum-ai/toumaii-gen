@@ -94,3 +94,56 @@ html { scroll-padding-top: var(--header-offset, 82px); }
   color: var(--muted);
   white-space: nowrap;
 }
+
+.hero { padding-top: clamp(16px, 2.7vw, 30px); }
+.hero-identity { flex-direction: column; gap: 5px; }
+.toumai-stage {
+  position: relative;
+  width: clamp(214px, 32vw, 282px);
+  height: clamp(142px, 22vw, 184px);
+  isolation: isolate;
+  background: radial-gradient(ellipse at center, #eff5f6 0%, #f7fafb 48%, transparent 72%);
+}
+.toumai-stage .project-logo { position: absolute; inset: 0; margin: auto; }
+.toumai-stage model-viewer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  --poster-color: transparent;
+  --progress-bar-height: 0px;
+}
+.toumai-stage.is-ready model-viewer { visibility: visible; }
+.toumai-stage.is-ready .project-logo { display: none; }
+.rotation-control {
+  position: absolute;
+  right: 5px;
+  bottom: 12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: #435b66;
+}
+.rotation-control[hidden] { display: none; }
+.rotation-control:hover { background: #edf4f7; }
+.rotation-control::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-block: 5px solid transparent;
+  border-left: 8px solid currentColor;
+  margin-left: 2px;
+}
+.rotation-control[data-rotating]::before {
+  width: 4px;
+  height: 10px;
+  border: 0;
+  border-inline: 2px solid currentColor;
+  box-sizing: content-box;
+  margin-left: 0;
+}
