@@ -4,7 +4,7 @@
 preference optimization (DPO). It supports Toucan, ToolACE, and existing canonical or DPO datasets.
 A lightweight source adapter can add support for another dataset.
 
-[Project page](https://tum-ai.github.io/toumaii-gen/) · [Paper on arXiv](https://arxiv.org/abs/2611.26722) · [Hugging Face collection](https://huggingface.co/collections/tum-ai/toumaii-generated-datasets-6ae48f51f5d7bb870b417cc0)
+[Project page](https://tum-ai.github.io/toumaii-gen/) · [Paper on arXiv](https://arxiv.org/abs/2611.26722) · [Poster](docs/assets/poster.pdf) · [Hugging Face collection](https://huggingface.co/collections/tum-ai/toumaii-generated-datasets-6ae48f51f5d7bb870b417cc0)
 
 Accepted to the [NeurIPS 2026 AABA4ET Workshop](https://marscod.github.io/AABA4ET.NeurIPS.2026/accepted-papers.html).
 
